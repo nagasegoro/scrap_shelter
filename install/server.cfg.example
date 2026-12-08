@@ -1,0 +1,35 @@
+# scrap_shelter: server.cfg の例 / example lines for server.cfg
+#
+# 起動の順番: oxmysql → ox_lib → (フレームワーク) → ox_inventory → ox_target → scrap_shelter
+# フレームワークと scrap_shelter の順は問いません(最大 30 秒待って、起動しているものを自動で選びます)。
+# Start order: oxmysql -> ox_lib -> (framework) -> ox_inventory -> ox_target -> scrap_shelter.
+# The framework may start before or after scrap_shelter (it waits up to 30 s and auto-detects).
+
+ensure oxmysql
+ensure ox_lib
+ensure qbx_core        # or your framework (qb-core / es_extended are experimental) / 他のフレームワークでも可(実験的)
+ensure ox_inventory
+ensure ox_target
+ensure scrap_shelter
+
+# OneSync が必要です(ox_lib / ox_inventory と同じ) / OneSync is required (same as ox_lib / ox_inventory)
+# set onesync on
+
+# 言語(ox_lib の標準): ja / en / language: ja or en
+# setr ox:locale "ja"
+
+# ダンプスターから建築の素材も出す(任意)/ Let dumpsters give building materials too (optional)
+# ダンプスターの「ゴミ箱を漁る」は ox_inventory の標準の機能です。scrap_shelter は、そこに選択肢を足しません。素材を出したいときは、標準の取れる物の一覧を書き換えます。
+# The dumpster search is ox_inventory's own feature; scrap_shelter adds no option there. To let it give materials, replace ox_inventory's loot list.
+# 書式 / format: ["item", min, max, chance%]。0〜3 個が選ばれる(chance を省くと 80%)。スペースを入れず、1 行で書く / 0 to 3 entries are picked (chance defaults to 80%). No spaces, one line.
+# 下は、ox_inventory の既定の中身(mustard / garbage / money / burger)に、素材を足した例 / Below: ox_inventory's default list plus the materials:
+# set inventory:dumpsterloot [["mustard",1,1],["garbage",1,3],["money",1,10],["burger",1,1],["cardboard",1,3,60],["scrap_wood",1,2,35],["scrapmetal",1,2,45],["duct_tape",1,1,8]]
+
+# 管理者 / Admins
+# 追加の行は要りません。管理者の権限は、Qbox / ox_lib の標準の ACE「group.admin」です。コマンドごとの権限は、起動時に ox_lib が group.admin に自動で与えます。
+# No extra line is needed. Admin permission is the Qbox / ox_lib standard ACE `group.admin`; ox_lib grants each command to it on start.
+# (Qbox の導入では、管理者は次のように group.admin に入れます / In a Qbox setup admins are put in group.admin like this:)
+# add_principal identifier.fivem:1234567 group.admin
+#
+# 別の権限にしたいときは、config.lua の AdminPrincipal を変えます(例: 'group.moderator')。
+# To use another principal, change AdminPrincipal in config.lua (e.g. 'group.moderator').
